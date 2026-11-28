@@ -40,15 +40,15 @@ setInterval(()=>$('#clk').textContent=new Date().toLocaleTimeString([],{hour12:f
 $('#gst').textContent='GUEST // '+String(100+Math.floor(Math.random()*900));
 setInterval(()=>document.querySelectorAll('.bar i').forEach(i=>i.style.width=(55+Math.random()*40)+'%'),2800);
 /* easter eggs */
-function egg(c){if(c==='ov'){document.body.classList.toggle('ov');window.recolor&&recolor();toast('OVERRIDE ACCEPTED // AMBER PROTOCOL')}
- else if(c==='ice'){document.body.classList.toggle('ice');window.recolor&&recolor();toast('FROST PROTOCOL // CORE TEMP NOMINAL')}else if(c==='hz'){toast(C.lines[3].toUpperCase());document.body.classList.add('glitch');setTimeout(()=>document.body.classList.remove('glitch'),900)}else if(c==='art'||c==='konami'){unlocked=true;document.body.classList.add('glitch');setTimeout(()=>document.body.classList.remove('glitch'),900);toast('UNIT 07 UNLOCKED // HIDDEN ARCHIVE SLOT ADDED');if(cur===3){cur=-1;go(3)}}}
+function egg(c){if(c==='ov'){setTheme('amber');toast('OVERRIDE ACCEPTED // AMBER PROTOCOL')}
+ else if(c==='ice'){setTheme('ice');toast('FROST PROTOCOL // CORE TEMP NOMINAL')}else if(c==='hz'){toast(C.lines[3].toUpperCase());document.body.classList.add('glitch');setTimeout(()=>document.body.classList.remove('glitch'),900)}else if(c==='art'||c==='konami'){unlocked=true;document.body.classList.add('glitch');setTimeout(()=>document.body.classList.remove('glitch'),900);toast('UNIT 07 UNLOCKED // HIDDEN ARCHIVE SLOT ADDED');if(cur===3){cur=-1;go(3)}}}
 $('#ovr').onsubmit=e=>{e.preventDefault();const v=$('#ok').value.trim().toUpperCase();$('#ok').value='';C.codes[v]?egg(C.codes[v]):toast('ACCESS DENIED // UNKNOWN KEY')};
 const K='ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,b,a'.split(',');let kp=0;
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lb').classList.remove('on');return}
  if(e.target.tagName==='INPUT')return;
  if($('#lb').classList.contains('on')){if(e.key==='ArrowRight')$('#lb [data-l="1"]').click();if(e.key==='ArrowLeft')$('#lb [data-l="-1"]').click();return}
  kp=(e.key===K[kp]||e.key.toLowerCase()===K[kp])?kp+1:0;if(kp===K.length){kp=0;egg('konami')}
- if(/^[0-6]$/.test(e.key))go(+e.key)});
+ if(/^[0-6]$/.test(e.key))go(+e.key);if(e.key==='t'||e.key==='T')nextTheme()});
 
 let tx=0;$('#lb').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});$('#lb').addEventListener('touchend',e=>{if(!$('#lb').classList.contains('on'))return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)$('#lb [data-l="'+(d<0?1:-1)+'"]').click()},{passive:true});
 
