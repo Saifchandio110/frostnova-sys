@@ -26,7 +26,7 @@ button,a{font:inherit;color:inherit;cursor:pointer}
 #ovr button{border:1px solid var(--cy);background:none;padding:0 10px}
 #stage{grid-area:s;overflow:hidden;background:#02080c}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
 #sbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:8px 14px;font-size:11px;color:var(--dim);border-bottom:1px solid var(--ln);background:#02080c99;z-index:3}
 #view{position:absolute;inset:34px 0 0 0;z-index:2;overflow:auto;pointer-events:none}
 #view>*{pointer-events:auto}
@@ -141,3 +141,6 @@ body.xm-on .eq i{animation-duration:.7s;opacity:1}
 @media(max-width:700px){.xdock{bottom:auto;top:44px}.xm{bottom:84px}}
 
 #thm{margin-right:4px}@media(max-width:700px){#thm{display:none}}
+
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+@media(max-width:700px){#stage::after{opacity:.5}.keys{display:none}}
