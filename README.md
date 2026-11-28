@@ -35,3 +35,6 @@ The Supabase admin panel for Sara is built separately and will be added once the
 
 ## Themes
 Five colour themes (`js/themes.js`): click/tap the glowing chin plate on the mech, press `T`, or use the THEME button in the header. Your choice is remembered. Codes `SUNRISE`/`FROSTNOVA`/`NOVA` set Amber, `FROST` sets Ice.
+
+## Render resolution
+Automatic (`js/quality.js`): PC renders sharp (up to 2x, smoothed down), phones use their own pixel density (max 2x, never below 1.5x). It steps down by itself only if the device is too slow. Add `?debug=1` to see FPS and pixel ratio.
