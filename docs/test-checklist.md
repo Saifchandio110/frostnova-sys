@@ -31,3 +31,9 @@ Tip: add `?debug=1` to the site address (e.g. `.../frostnova-sys/?debug=1`) to s
 - [ ] Chin plate on the mech glows; clicking/tapping it cycles 5 themes (Cryo, Amber, Ice, Violet, Crimson)
 - [ ] Whole UI recolours (nav, buttons, panels, mech, rings, particles, grid); `T` key and header THEME button also work
 - [ ] Chosen theme is still active after reloading the page
+
+## Resolution
+- [ ] Edges of the mech and ring lines look smooth on phone and PC (no stair-steps, no blur)
+- [ ] AUDIO / VISUAL / VIDEO tag labels are crisp
+- [ ] Footer shows only the keys hint (no HD button)
+- [ ] On a weak phone: stays smooth, resolution only steps down if needed
