@@ -26,3 +26,8 @@ Tip: add `?debug=1` to the site address (e.g. `.../frostnova-sys/?debug=1`) to s
 - [ ] With featured.src set: click plays, label becomes PAUSE TRANSMISSION, click again pauses
 - [ ] While live: button turns amber, rings spin faster, spectrum speeds up, log shows a line
 - [ ] Music keeps playing when you switch sections
+
+## Themes
+- [ ] Chin plate on the mech glows; clicking/tapping it cycles 5 themes (Cryo, Amber, Ice, Violet, Crimson)
+- [ ] Whole UI recolours (nav, buttons, panels, mech, rings, particles, grid); `T` key and header THEME button also work
+- [ ] Chosen theme is still active after reloading the page
