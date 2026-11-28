@@ -7,7 +7,7 @@
 <noscript><p style="padding:20px;color:#6ff5e0">FROSTNOVA.SYS needs JavaScript. Music: https://frostnovasys.bandcamp.com</p></noscript><div id="boot" role="status"><pre id="bt" class="mono"></pre></div>
 <div id="app">
 <header id="hd" class="pn"><div><b>FROSTNOVA.SYS</b><small>INDEPENDENT ARTIST NETWORK</small></div>
-<div class="st mono"><span><i class="dot"></i>SYSTEM ONLINE</span><span id="clk">--:--:--</span><button id="snd" class="snd mono" aria-pressed="false">SOUND OFF</button><span class="guest" id="gst">GUEST // 001</span></div></header>
+<div class="st mono"><span><i class="dot"></i>SYSTEM ONLINE</span><span id="clk">--:--:--</span><button id="thm" class="snd mono" onclick="nextTheme()" title="Change theme (T)">THEME</button><button id="snd" class="snd mono" aria-pressed="false">SOUND OFF</button><span class="guest" id="gst">GUEST // 001</span></div></header>
 <nav id="nav" class="pn" aria-label="System navigation"><div id="nb" style="display:contents"></div>
 <form id="ovr" autocomplete="off"><label for="ok" title="Try the old controller code">override key</label><div style="display:flex;gap:4px;margin-top:6px"><input id="ok" placeholder="ACCESS KEY" maxlength="16"><button aria-label="Submit code">↵</button></div></form></nav>
 <main id="stage" class="pn"><canvas id="gl" aria-label="3D Frostnova.sys mech, procedural placeholder"></canvas>
@@ -24,6 +24,7 @@
 <script src="js/debug.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/content.js"></script>
+<script src="js/themes.js"></script>
 <script src="js/app.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/transmission.js"></script>

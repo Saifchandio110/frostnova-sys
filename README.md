@@ -32,3 +32,6 @@ See `docs/test-checklist.md`. Add `?debug=1` to the URL for an on-screen FPS and
 
 ## Not yet included
 The Supabase admin panel for Sara is built separately and will be added once the public site is finished.
+
+## Themes
+Five colour themes (`js/themes.js`): click/tap the glowing chin plate on the mech, press `T`, or use the THEME button in the header. Your choice is remembered. Codes `SUNRISE`/`FROSTNOVA`/`NOVA` set Amber, `FROST` sets Ice.
