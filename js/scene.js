@@ -46,6 +46,46 @@ function init3D(){const cv=$('#gl'),st=$('#stage');
  const N=low?220:900,pg=new THREE.BufferGeometry(),pa=new Float32Array(N*3);for(let i=0;i<N*3;i++)pa[i]=(Math.random()-.5)*(i%3==1?8:16);
  pg.setAttribute('position',new THREE.BufferAttribute(pa,3));const pm=new THREE.PointsMaterial({color:0x6ff5e0,size:.035,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false});sc.add(new THREE.Points(pg,pm));
  window.recolor=()=>{const T=THEMES[themeI],c=T.main;edge.color.setHex(c);hm.color.setHex(c);hv1.material.color.setHex(T.vis);hv2.material.color.setHex(T.warm);hv3.material.color.setHex(T.warm);beam.material.color.setHex(c);pm.color.setHex(c);vis.emissive.setHex(T.vis);core.emissive.setHex(T.warm);chinM.emissive.setHex(T.warm);l1.color.setHex(c);l2.color.setHex(T.warm);l3.color.setHex(T.vis);tags.forEach(m=>m.material.color.setHex(c));grid.material.color.setHex(c)};
+ /* ---- REFINED DETAIL PASS (added only; no existing line was changed). setFine(false) in the console hides it again. ---- */
+ const F=[],hi=(navigator.hardwareConcurrency||4)>4,G=THREE.BoxGeometry,Cy=THREE.CylinderGeometry,Co=THREE.ConeGeometry,PI=Math.PI,gM=[],gW=[];
+ const wm=new THREE.MeshBasicMaterial({color:0xff8a3d,wireframe:true,transparent:true,opacity:.7});
+ const px=(...a)=>{const o=part(...a);F.push(o);return o};
+ const hx=(k,...a)=>{const o=halo(k=='m'?0x6ff5e0:0xff8a3d,...a);(k=='m'?gM:gW).push(o);F.push(o);return o};
+ const mm=(g,m,x,y,z,rz=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.z=rz;mech.add(o);F.push(o);return o};
+ /* head: brow plate, forehead sensor, mouth grille, cheek guards, ear pods, short antennae */
+ px(new G(1.5,.16,.75),mid,0,2,.38,.18,0,0);px(new THREE.OctahedronGeometry(.1),vis,0,2.13,.5);
+ if(hi)[0,1,2].forEach(i=>px(new G(.5-i*.06,.04,.06),dark,0,1.26+i*.07,.57));
+ [-1,1].forEach(s=>{px(new G(.2,.5,.5),dark,s*.55,1.28,.45,0,s*.45,0);px(new Cy(.2,.2,.3,6),dark,s*.82,1.55,0,0,0,PI/2);hx('m',.7,s*.98,1.55,0);
+  if(hi){px(new Cy(.015,.015,.7,4),dark,s*.5,2.5,-.05,0,0,-s*.15);hx('m',.4,s*.56,2.85,-.05)}});
+ /* neck collars and cables */
+ [[.7,.46],[.84,.42],[.98,.38]].forEach(r=>px(new Cy(r[1],r[1],.07,6),dark,0,r[0],0));
+ [-1,1].forEach(s=>{const c=new THREE.CatmullRomCurve3([[.2,1,-.28],[.7,.95,-.05],[1,.7,.3],[1.2,.5,.46]].map(p=>new THREE.Vector3(s*p[0],p[1],p[2])));const t=new THREE.Mesh(new THREE.TubeGeometry(c,14,.03,4),vis);mech.add(t);F.push(t)});
+ /* torso: reactor housing and spinning cage, belt, backpack */
+ const cr2=new THREE.Mesh(new THREE.OctahedronGeometry(.32),wm);cr2.position.set(0,.4,1);mech.add(cr2);F.push(cr2);
+ px(new THREE.TorusGeometry(.33,.05,4,6),dark,0,.4,1.02);
+ px(new Cy(1.02,1.02,.18,6),dark,0,-.34,0,0,PI/6,0);px(new G(.5,.2,.22),mid,0,-.34,.88);
+ px(new G(1.5,1.3,.6),dark,0,.35,-1.05);
+ const th=[];
+ [-1,1].forEach(s=>{px(new G(.35,.5,.5),mid,s*.78,.38,.82,0,s*.5,0);
+  /* back: thrusters with glow, rear fins; hip light */
+  px(new Cy(.2,.28,1.1,6),mid,s*.9,1.2,-1,-.1,0,-s*.12);th.push(hx('w',1.1,s*.95,1.85,-1));
+  px(new G(.1,1.3,.8),dark,s*1.5,1.15,-.8,0,0,-s*.35);hx('w',.6,s*.85,-.35,.5);
+  /* shoulders: spikes along the back edge, glow strip */
+  [0,1,2].forEach(k=>px(new Co(.09,.5,4),mid,s*(1.35+k*.3),1.08-k*.05,-.3,0,0,-s*.2));
+  mm(new G(.8,.04,.04),hm,s*1.55,.62,.48,-s*.25);
+  /* arms: elbow, forearm armor, pistons, claws */
+  px(new Cy(.3,.3,.32,6),dark,s*1.7,-.05,0,0,0,PI/2);px(new G(.46,.72,.46),mid,s*1.7,-.68,.06);
+  mm(new Cy(.03,.03,.8,4),hm,s*1.45,-.35,.2);mm(new Cy(.03,.03,.8,4),hm,s*1.95,-.35,.2);
+  if(hi)[-1,0,1].forEach(k=>px(new Co(.07,.38,4),dark,s*1.7+k*.15,-1.22,.08,PI,0,0))});
+ /* base: inner plate, light band, corner pylons, extra ring */
+ px(new Cy(1.85,2.05,.12,6),mid,0,-.55,0);mm(new Cy(2.42,2.42,.05,6,1,true),hm,0,-.72,0);
+ if(hi)for(let k=0;k<6;k++){const a=k*PI/3,x=Math.sin(a)*2.3,z=Math.cos(a)*2.3;px(new Cy(.07,.1,.8,4),dark,x,-.25,z);hx('m',.5,x,.2,z)}
+ const r3=ring(2.05,.02,24,-.55,0);r3.rotation.x=PI/2;F.push(r3);
+ /* own animation loop (follows the active theme without touching recolor/tick) */
+ let fxK=-1;const fxL=()=>{requestAnimationFrame(fxL);if(document.hidden)return;const t=performance.now()/1000*sp;
+  if(fxK!==themeI){fxK=themeI;const T=THEMES[themeI];gM.forEach(o=>o.material.color.setHex(T.main));gW.forEach(o=>o.material.color.setHex(T.warm));wm.color.setHex(T.warm)}
+  cr2.rotation.y=-t*1.5;cr2.rotation.x=t*.7;r3.rotation.z=t*.25;th.forEach((s,i)=>s.material.opacity=.55+Math.sin(t*5+i*2)*.2)};fxL();
+ window.setFine=v=>F.forEach(o=>o.visible=v);
  window.setPose=s=>{pos.set(...s.cam);look.set(...s.look);kick=1};
  const ms=new THREE.Vector2(),rc=new THREE.Raycaster();let hv=null,pulse=0,kick=0,fit=1;
  ['pointermove','pointerdown'].forEach(n=>st.addEventListener(n,e=>{const b=st.getBoundingClientRect();ms.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height)*2+1)}));
