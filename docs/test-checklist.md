@@ -37,3 +37,11 @@ Tip: add `?debug=1` to the site address (e.g. `.../frostnova-sys/?debug=1`) to s
 - [ ] AUDIO / VISUAL / VIDEO tag labels are crisp
 - [ ] Footer shows only the keys hint (no HD button)
 - [ ] On a weak phone: stays smooth, resolution only steps down if needed
+
+## Admin panel
+- [ ] /admin/ sign-in works; wrong password shows an error; a non-admin account is refused
+- [ ] Add an artwork: appears in Visual Archive after reload (and opens in the viewer)
+- [ ] Add a YouTube video: appears in Video Feed as an embed
+- [ ] Add a member, a link, bio text: appear in System Profile / Network Nodes
+- [ ] Upload the featured MP3: PLAY TRANSMISSION plays and pauses it
+- [ ] Hide/Show, reorder and Delete work
