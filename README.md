@@ -38,3 +38,6 @@ Five colour themes (`js/themes.js`): click/tap the glowing chin plate on the mec
 
 ## Render resolution
 Automatic (`js/quality.js`): PC renders sharp (up to 2x, smoothed down), phones use their own pixel density (max 2x, never below 1.5x). It steps down by itself only if the device is too slow. Add `?debug=1` to see FPS and pixel ratio.
+
+## Admin panel
+`/admin/` (Supabase) lets admins manage artworks, videos, links, members, profile text and the featured track. Setup: `docs/admin-guide.md`. Connection values: `js/config.js`.
