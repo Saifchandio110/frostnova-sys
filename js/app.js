@@ -36,7 +36,23 @@ au.onerror=()=>{const a=$('#as');if(a)a.textContent='Audio failed to load. Use B
 function lb(i){lbi=i;const g=gal()[i];$('#lbc').innerHTML='<div class="tile" style="aspect-ratio:1;max-height:70vh;margin:auto;cursor:default">'+(g.src?'<img src="'+g.src+'" alt="'+g.t+'" style="width:100%;height:100%;object-fit:contain">':ph(i))+'</div><p class="mono" style="margin-top:8px">'+g.t+' // CREDIT: '+(g.credit||'pending')+(g.desc?'<br><span class="note">'+g.desc+'</span>':'')+'</p><button data-l="-1">◀</button><button data-l="0">CLOSE</button><button data-l="1">▶</button>';$('#lb').classList.add('on');$('#lbc button:nth-of-type(2)').focus()}
 $('#lb').addEventListener('click',e=>{const l=e.target.dataset.l;if(l===undefined&&e.target.id!=='lb')return;const n=gal().length;if(l==='1')lb((lbi+1)%n);else if(l==='-1')lb((lbi+n-1)%n);else $('#lb').classList.remove('on')});
 /* clock, session, telemetry */
-setInterval(()=>$('#clk').textContent=new Date().toLocaleTimeString([],{hour12:false}),1000);
+/* NIXIE CLOCK: 6 glass tubes (HH:MM:SS), orange wire digits, dim ghost digits behind, like the client's reference video */
+(function(){const c=$('#clk');if(!c)return;
+const P=['M18 4C6 4 5 16 5 30C5 44 6 56 18 56C30 56 31 44 31 30C31 16 30 4 18 4Z','M9 15L20 4L20 56','M6 14C6 6 13 4 18 4C27 4 31 11 29 19C27 28 7 44 5 56L32 56','M6 9C12 3 27 2 30 13C31 22 23 28 15 28C26 28 33 35 31 46C29 58 12 60 5 50','M27 56L27 4L4 40L34 40','M30 4L9 4L7 28C14 24 26 24 30 34C34 46 28 58 17 58C11 58 7 55 5 50','M29 9C24 3 12 3 8 14C4 26 5 44 8 50C12 59 28 58 31 44C33 32 22 25 11 31','M5 4L32 4L14 56','M18 4C8 4 8 26 18 28C28 26 28 4 18 4ZM18 28C5 30 5 57 18 57C31 57 31 30 18 28Z','M7 52C12 58 28 58 30 46C32 34 31 14 28 10C24 3 12 3 6 14C3 26 14 33 25 29'];
+const defs='<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'+P.map((d,i)=>'<path id="nx'+i+'" d="'+d+'"/>').join('')+'</defs></svg>';
+const ghosts=P.map((d,i)=>'<use href="#nx'+i+'"/>').join('');
+const tube=()=>'<i class="nt"><svg viewBox="0 0 36 60" aria-hidden="true"><g class="gh">'+ghosts+'</g><use class="g2" href="#nx0"/><use class="on" href="#nx0"/></svg></i>';
+const sep='<i class="nd"><u></u><u></u></i>';
+c.innerHTML=defs+tube()+tube()+sep+tube()+tube()+sep+tube()+tube();
+c.setAttribute('role','timer');
+const T=[...c.querySelectorAll('.nt')];let last='';
+function upd(){const d=new Date(),s=[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join('');
+ if(s===last)return;
+ T.forEach((t,i)=>{if(last[i]===s[i])return;
+  t.querySelectorAll('.on,.g2').forEach(u=>u.setAttribute('href','#nx'+s[i]));
+  t.classList.remove('fl');void t.offsetWidth;if(last)t.classList.add('fl')});
+ last=s;c.setAttribute('aria-label','Time '+s.slice(0,2)+':'+s.slice(2,4)+':'+s.slice(4))}
+upd();setInterval(upd,250)})();
 $('#gst').textContent='GUEST // '+String(100+Math.floor(Math.random()*900));
 setInterval(()=>document.querySelectorAll('.bar i').forEach(i=>i.style.width=(55+Math.random()*40)+'%'),2800);
 /* easter eggs */
