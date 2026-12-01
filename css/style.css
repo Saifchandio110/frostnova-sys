@@ -144,3 +144,9 @@ body.xm-on .eq i{animation-duration:.7s;opacity:1}
 
 body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 @media(max-width:700px){#stage::after{opacity:.5}.keys{display:none}}
+
+/* brand lettering: traced from the client's reference logo (see README) */
+.lg{display:block;overflow:visible}
+#hd b{display:block;line-height:0}#hd .lg{height:26px;width:137px}
+.hero h1 .lg{width:min(560px,78vw);height:auto}
+@media(max-width:700px){#hd .lg{height:20px;width:105px}.hero h1 .lg{width:min(86vw,380px)}}
