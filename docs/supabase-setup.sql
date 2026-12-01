@@ -58,3 +58,10 @@ drop policy if exists "admin change audio files" on storage.objects;
 create policy "admin change audio files" on storage.objects for update using (bucket_id = 'audio' and public.is_admin());
 drop policy if exists "admin delete audio files" on storage.objects;
 create policy "admin delete audio files" on storage.objects for delete using (bucket_id = 'audio' and public.is_admin());
+
+-- Table permissions for the Data API (newer Supabase projects do not grant these automatically).
+-- Row Level Security above still decides which rows each person can see or change.
+grant usage on schema public to anon, authenticated;
+grant select on public.artworks, public.videos, public.links, public.members, public.site_settings to anon;
+grant select, insert, update, delete on public.artworks, public.videos, public.links, public.members, public.site_settings to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
