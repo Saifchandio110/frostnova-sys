@@ -41,3 +41,6 @@ Automatic (`js/quality.js`): PC renders sharp (up to 2x, smoothed down), phones 
 
 ## Admin panel
 `/admin/` (Supabase) lets admins manage artworks, videos, links, members, profile text and the featured track. Setup: `docs/admin-guide.md`. Connection values: `js/config.js`.
+
+## Brand lettering
+The FROSTNOVA.SYS wordmark (header and home title) is a vector trace of the client's reference logo photo (`assets/logo-frostnova.svg`, symbol `#fnlogo` in index.html). It follows theme colours (white + accent `.sys`). If the client has the original vector/PNG logo file, replace the paths for crisper edges.
