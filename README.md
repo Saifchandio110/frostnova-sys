@@ -31,7 +31,7 @@ Cover art, track titles and audio, artwork and credits, video embeds, biography,
 See `docs/test-checklist.md`. Add `?debug=1` to the URL for an on-screen FPS and error box (handy on phones).
 
 ## Not yet included
-The Supabase admin panel for Sara is built separately and will be added once the public site is finished.
+Nothing planned; the Supabase admin panel is included (see Admin panel below).
 
 ## Themes
 Five colour themes (`js/themes.js`): click/tap the glowing chin plate on the mech, press `T`, or use the THEME button in the header. Your choice is remembered. Codes `SUNRISE`/`FROSTNOVA`/`NOVA` set Amber, `FROST` sets Ice.
