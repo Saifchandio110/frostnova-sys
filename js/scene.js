@@ -92,16 +92,16 @@ function init3D(){const cv=$('#gl'),st=$('#stage');
  st.addEventListener('click',e=>{if(e.target!==cv)return;if(hv){pulse=1;if(hv.userData.go)go(hv.userData.go);else if(hv.userData.theme)nextTheme();else coreSay()}});
  function size(){const w=st.clientWidth,h=st.clientHeight;R.setPixelRatio(pr());R.setSize(w,h,false);cam.aspect=w/h;fit=cam.aspect<1?Math.max(1,1.2/cam.aspect):1;sc.fog.density=.06/fit;cam.fov=cam.aspect<1?50:42;cam.updateProjectionMatrix()}
  new ResizeObserver(size).observe(st);size();
- let on=true;document.addEventListener('visibilitychange',()=>{on=!document.hidden;if(on)tick()});
- const clock=new THREE.Clock();let lt=performance.now(),slow=0,xr=0;
- function tick(){if(!on)return;requestAnimationFrame(tick);const nw=performance.now(),dd=nw-lt;lt=nw;slow=dd>34?slow+1:Math.max(0,slow-1);if(slow>90){slow=0;QUAL.drop()}const t=clock.getElapsedTime()*sp,dt=Math.min(clock.getDelta(),.05);
+ let on=true,raf=0;document.addEventListener('visibilitychange',()=>{on=!document.hidden;if(on){lt=performance.now();if(!raf)tick()}else{cancelAnimationFrame(raf);raf=0}});
+ const clock=new THREE.Clock(),tpv=new THREE.Vector3(),cpv=new THREE.Vector3(),lkv=new THREE.Vector3();let lt=performance.now(),slow=0,xr=0;
+ function tick(){if(!on){raf=0;return}raf=requestAnimationFrame(tick);const nw=performance.now(),dd=nw-lt;lt=nw;slow=dd>34?slow+1:Math.max(0,slow-1);if(slow>90){slow=0;QUAL.drop()}const t=clock.getElapsedTime()*sp,dt=Math.min(clock.getDelta(),.05);
   mech.position.y=Math.sin(t*1.1)*.07;mech.rotation.y+=((ms.x*.35)-mech.rotation.y)*.05;head.rotation.x=ms.y*-.08;
-  const xs=(typeof XM!=='undefined'&&XM.on)?2:1;xr+=xs>1?.012:0;r1.rotation.z=t*.15+xr;r2.rotation.z=-t*.1-xr;scan.position.y=1+Math.sin(t*.8)*1.5;holo.children.forEach(m=>m.material.opacity=.45);
+  const xs=(typeof XM!=='undefined'&&XM.on)?2:1;xr+=xs>1?.012:0;r1.rotation.z=t*.15+xr;r2.rotation.z=-t*.1-xr;scan.position.y=1+Math.sin(t*.8)*1.5;hm.opacity=.45;
   cr.rotation.y=t*2;core.emissiveIntensity=.8+Math.sin(t*3)*.4+pulse*.7;vis.emissiveIntensity=.8+pulse*.7+(hv===head?.3:0)+(xs>1?.35+Math.sin(t*5)*.25:0);pulse*=.94;hl.rotation.z=t*.3;chinM.emissiveIntensity=.5+Math.sin(t*3)*.25+(hv&&hv.userData.theme?.8:0);hv3.material.opacity=.4+Math.sin(t*3)*.2+(hv&&hv.userData.theme?.4:0);hv1.material.opacity=.55+Math.sin(t*2)*.1+pulse*.12;hv2.material.opacity=.5+Math.sin(t*3)*.25;orb.rotation.y=t*.2;
   tags.forEach((m,i)=>{m.position.y=m.userData.p[1]+Math.sin(t+i*2)*.12;m.lookAt(cam.position);m.material.opacity=hv===m?.35:.1});
   const a=pg.attributes.position;for(let i=1;i<N*3;i+=3){a.array[i]+=.004*sp*(1+kick*10);if(a.array[i]>4)a.array[i]=-4}a.needsUpdate=true;
   rc.setFromCamera(ms,cam);const h=rc.intersectObjects(hit,false)[0];hv=h?h.object:null;cv.style.cursor=hv?'pointer':'default';
-  const por=cam.aspect<1&&cur>0?-1.7*fit:0,tp=pos.clone().sub(look).multiplyScalar(fit).add(look);cam.position.lerp(new THREE.Vector3(tp.x+ms.x*.5,tp.y+ms.y*.3+por,tp.z),.045);lk.lerp(new THREE.Vector3(look.x,look.y+por,look.z),.05);
+  const por=cam.aspect<1&&cur>0?-1.7*fit:0,tp=tpv.copy(pos).sub(look).multiplyScalar(fit).add(look);cam.position.lerp(cpv.set(tp.x+ms.x*.5,tp.y+ms.y*.3+por,tp.z),.045);lk.lerp(lkv.set(look.x,look.y+por,look.z),.05);
   if(kick>.01){kick*=.93;cam.fov=(cam.aspect<1?50:42)+kick*7;cam.updateProjectionMatrix();cam.up.set(Math.sin(kick*.12),1,0);scan.scale.setScalar(1+kick*.3);l1.intensity=1.6+kick*2}else cam.up.set(0,1,0);
   cam.lookAt(lk);R.render(sc,cam)}
  tick()}

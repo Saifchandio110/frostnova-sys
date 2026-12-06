@@ -7,7 +7,7 @@ const SND={on:false,ctx:null,amb:null,
   else if(!on&&this.amb){const a=this.amb;this.amb=null;a.g.gain.cancelScheduledValues(t);a.g.gain.setValueAtTime(a.g.gain.value,t);a.g.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>{try{a.stop()}catch(e){}},500)}}catch(e){console.warn(e)}}};
 (function(){const b=document.getElementById('snd');if(!b)return;
  const set=()=>{b.setAttribute('aria-pressed',SND.on);b.textContent=SND.on?'SOUND ON':'SOUND OFF'};
- b.addEventListener('click',e=>{e.stopPropagation();SND.on=!SND.on;set();SND.hum(SND.on);if(SND.on)SND.beep(880,.12);toast(SND.on?'SOUND ON':'SOUND OFF')});
+ b.addEventListener('click',e=>{e.stopPropagation();SND.on=!SND.on;set();SND.hum(SND.on&&!(typeof mediaLive==='function'&&mediaLive()));if(SND.on)SND.beep(880,.12);toast(SND.on?'SOUND ON':'SOUND OFF')});
  document.addEventListener('click',e=>{if(e.target.closest('button,a'))SND.beep(620,.06)});
  document.getElementById('nav').addEventListener('mouseover',e=>{if(e.target.closest('button'))SND.beep(940,.03,'square',.04)});
  const g0=go;go=function(i){if(i!==cur)SND.beep(i?240:180,.28,'sawtooth',.06);return g0(i)};

@@ -23,17 +23,18 @@ function go(i){if(i===cur)return;if(cur>=0){au.pause()}cur=i;const s=S[i];V.inne
  const f=$('#fl');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');if(window.setPose)setPose(s);if(i)V.focus({preventScroll:true});ti=-1}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-t],[data-a],[data-lb]');if(!t)return;const d=t.dataset;
  if(d.go!==undefined)go(+d.go);else if(d.t!==undefined)load(+d.t,true);else if(d.lb!==undefined)lb(+d.lb);
- else if(d.a==='play')tog();else if(d.a==='next')load((ti+1)%C.album.tracks.length,true);else if(d.a==='prev')load((ti+C.album.tracks.length-1)%C.album.tracks.length,true);
+ else if(d.a==='play')tog();else if(d.a==='next')load(nxt(1),true);else if(d.a==='prev')load(nxt(-1),true);
  else if(d.a==='seek'&&au.duration){au.currentTime=au.duration*(e.offsetX/t.clientWidth)}});
 function load(i,p){ti=i;const t=C.album.tracks[i];document.querySelectorAll('.trk').forEach((b,j)=>b.classList.toggle('on',j==i));
  $('#np').textContent='TRACK '+String(t.n).padStart(2,'0')+' // '+(t.title||'TITLE PENDING');
  if(t.src){au.src=t.src;$('#as').textContent='Loading…';if(p)au.play().catch(()=>$('#as').textContent='Playback blocked or file missing. Use Bandcamp.')}
- else{au.removeAttribute('src');$('#as').textContent='No audio file linked for this slot. Listen on Bandcamp below.';$('#pp').textContent='▶'}}
-function tog(){if(ti<0)return load(0,true);if(!au.src)return;au.paused?au.play():au.pause()}
+ else{au.pause();au.removeAttribute('src');au.load();$('#as').textContent='No audio file linked for this slot. Listen on Bandcamp below.';$('#pp').textContent='▶'}}
+function tog(){if(ti<0)return load(Math.max(0,C.album.tracks.findIndex(t=>t.src)),true);if(!au.src)return;if(au.paused)au.play().catch(()=>{const a=$('#as');if(a)a.textContent='Playback blocked or file missing. Use Bandcamp.'});else au.pause()}
+function nxt(d){const n=C.album.tracks.length;let j=ti;for(let k=0;k<n;k++){j=(j+d+n)%n;if(C.album.tracks[j].src)return j}return (ti+d+n)%n}
 au.onplay=()=>{const b=$('#pp');if(b)b.textContent='⏸'};au.onpause=()=>{const b=$('#pp');if(b)b.textContent='▶'};
 au.ontimeupdate=()=>{const b=$('#pr i');if(b&&au.duration)b.style.width=au.currentTime/au.duration*100+'%'};
 au.onerror=()=>{const a=$('#as');if(a)a.textContent='Audio failed to load. Use Bandcamp.'};
-function lb(i){lbi=i;const g=gal()[i];$('#lbc').innerHTML='<div class="tile" style="aspect-ratio:1;max-height:70vh;margin:auto;cursor:default">'+(g.src?'<img src="'+g.src+'" alt="'+g.t+'" style="width:100%;height:100%;object-fit:contain">':ph(i))+'</div><p class="mono" style="margin-top:8px">'+g.t+' // CREDIT: '+(g.credit||'pending')+(g.desc?'<br><span class="note">'+g.desc+'</span>':'')+'</p><button data-l="-1">◀</button><button data-l="0">CLOSE</button><button data-l="1">▶</button>';$('#lb').classList.add('on');$('#lbc button:nth-of-type(2)').focus()}
+function lb(i){const g=gal()[i];if(!g)return;lbi=i;$('#lbc').innerHTML='<div class="tile" style="aspect-ratio:1;max-height:70vh;margin:auto;cursor:default">'+(g.src?'<img src="'+g.src+'" alt="'+g.t+'" style="width:100%;height:100%;object-fit:contain">':ph(i))+'</div><p class="mono" style="margin-top:8px">'+g.t+' // CREDIT: '+(g.credit||'pending')+(g.desc?'<br><span class="note">'+g.desc+'</span>':'')+'</p><button data-l="-1">◀</button><button data-l="0">CLOSE</button><button data-l="1">▶</button>';$('#lb').classList.add('on');$('#lbc button:nth-of-type(2)').focus()}
 $('#lb').addEventListener('click',e=>{const l=e.target.dataset.l;if(l===undefined&&e.target.id!=='lb')return;const n=gal().length;if(l==='1')lb((lbi+1)%n);else if(l==='-1')lb((lbi+n-1)%n);else $('#lb').classList.remove('on')});
 /* clock, session, telemetry */
 /* NIXIE CLOCK: 6 glass tubes (HH:MM:SS), orange wire digits, dim ghost digits behind, like the client's reference video */
@@ -60,8 +61,8 @@ function egg(c){if(c==='ov'){setTheme('amber');toast('OVERRIDE ACCEPTED // AMBER
  else if(c==='ice'){setTheme('ice');toast('FROST PROTOCOL // CORE TEMP NOMINAL')}else if(c==='hz'){toast(C.lines[3].toUpperCase());document.body.classList.add('glitch');setTimeout(()=>document.body.classList.remove('glitch'),900)}else if(c==='art'||c==='konami'){unlocked=true;document.body.classList.add('glitch');setTimeout(()=>document.body.classList.remove('glitch'),900);toast('UNIT 07 UNLOCKED // HIDDEN ARCHIVE SLOT ADDED');if(cur===3){cur=-1;go(3)}}}
 $('#ovr').onsubmit=e=>{e.preventDefault();const v=$('#ok').value.trim().toUpperCase();$('#ok').value='';C.codes[v]?egg(C.codes[v]):toast('ACCESS DENIED // UNKNOWN KEY')};
 const K='ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,b,a'.split(',');let kp=0;
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lb').classList.remove('on');return}
- if(e.target.tagName==='INPUT')return;
+addEventListener('keydown',e=>{if(!e.key)return;if(e.key==='Escape'){$('#lb').classList.remove('on');return}
+ if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
  if($('#lb').classList.contains('on')){if(e.key==='ArrowRight')$('#lb [data-l="1"]').click();if(e.key==='ArrowLeft')$('#lb [data-l="-1"]').click();return}
  kp=(e.key===K[kp]||e.key.toLowerCase()===K[kp])?kp+1:0;if(kp===K.length){kp=0;egg('konami')}
  if(/^[0-6]$/.test(e.key))go(+e.key);if(e.key==='t'||e.key==='T')nextTheme()});
