@@ -45,3 +45,13 @@ Tip: add `?debug=1` to the site address (e.g. `.../frostnova-sys/?debug=1`) to s
 - [ ] Add a member, a link, bio text: appear in System Profile / Network Nodes
 - [ ] Upload the featured MP3: PLAY TRANSMISSION plays and pauses it
 - [ ] Hide/Show, reorder and Delete work
+
+## CMS upgrade
+- [ ] Run docs/supabase-cms-upgrade.sql; reload /admin/: Music & albums, Media library and Activity log open without the upgrade note
+- [ ] Add an album with cover and two tracks (one uploaded MP3, one external link); reload the site: Release Bay and Audio Archive show it, upload track plays, Next/Prev work
+- [ ] Untick Published on a track/album: hidden on the site, visible after Preview drafts
+- [ ] Featured track: pick a library track, preview, Save; PLAY TRANSMISSION plays it
+- [ ] Video with a YouTube link shows a thumbnail in the admin list; custom thumbnail upload works
+- [ ] Media library: unused file can be deleted, used file cannot
+- [ ] Backup downloads a JSON file; Activity log lists recent actions
+- [ ] Edit a form, press another tab: warned about unsaved changes

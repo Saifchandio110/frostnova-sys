@@ -22,3 +22,11 @@ Reload the website to see changes.
 
 ## Add another admin later
 Create the user in Authentication, then in SQL Editor: `insert into public.admins (email) values ('name@example.com');`
+
+## CMS upgrade (Music & albums, media library, activity log)
+1. SQL Editor: paste `docs/supabase-cms-upgrade.sql` and Run (once; safe to repeat). Until you do, the new tabs show a short "database upgrade needed" note and everything else keeps working.
+2. Tabs: Artworks, Videos, Members, Links, **Music & albums** (albums, then the Tracks button for each album), Profile text, Featured track, **Media library**, **Activity log**, **Backup**.
+3. Every item has a Published box: untick it to keep a draft. Drafts are hidden from visitors. To see drafts on the real site, sign in here, then press **Preview drafts** (same browser).
+4. Albums: if at least one published album exists, the site shows the CMS albums (the featured one, else the first, feeds the Audio Archive player). With no albums, the built-in Photonic Cascade stays.
+5. Featured track: pick any library track that has audio (preview it first), or upload an MP3. It is only published when you press Save.
+6. Backup: downloads all content as one JSON file. Files stay in storage; the Media library lists them and can delete unused ones.
