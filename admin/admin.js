@@ -17,8 +17,8 @@ const T={
  albums:{n:'Album',f:[['title','Album title','text',1],['release_date','Release date (e.g. 25 Dec 2025)','text'],['description','Short description','text'],['tags','Tags (comma separated)','text'],['bandcamp_url','Album page link (Bandcamp etc.)','url'],['embed_url','Bandcamp player embed link (optional)','url']],img:2,ic:['cover_url','cover_path'],imgLabel:'Cover',feat:1,kids:1},
  tracks:{n:'Track',f:[['title','Track title','text',1],['duration','Length (e.g. 03:39)','text'],['external_url','Track page link (optional)','url']],aud:1,feat:1}
 };
-const TABS=['artworks','videos','members','links','albums','bio','featured','media','activity','backup'];
-const NAME={bio:'Profile text',featured:'Featured track',albums:'Music & albums',media:'Media library',activity:'Activity log',backup:'Backup'};
+const TABS=['artworks','videos','members','links','albums','bio','featured','media','activity','backup','account'];
+const NAME={bio:'Profile text',featured:'Featured track',albums:'Music & albums',media:'Media library',activity:'Activity log',backup:'Backup',account:'Account settings'};
 const okHttp=u=>{try{const x=new URL(u);return x.protocol==='http:'||x.protocol==='https:'}catch(e){return false}};
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);return m?m[1]:null};
 const say=(t,b)=>{msg=t;bad=!!b;const e=$('#msg');if(e){e.textContent=t;e.className=b?'bad':'ok'}};
@@ -28,14 +28,15 @@ const notice=t=>app.innerHTML=bar()+'<div class="card"><h2>One-time database upg
 const leave=()=>{if(dirty&&!confirm('You have unsaved changes. Leave without saving?'))return false;dirty=false;return true};
 function login(err){on=false;app.innerHTML='<form id="lf" class="card"><h1>FROSTNOVA.SYS admin</h1><label>Email<input id="em" type="email" required autocomplete="username"></label><label>Password<input id="pw" type="password" required autocomplete="current-password"></label><button class="btn">Sign in</button><p class="bad">'+esc(err||'')+'</p></form>';
  $('#lf').onsubmit=async e=>{e.preventDefault();$('#lf .btn').disabled=true;try{const r=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});r.error?login(r.error.message):enter()}catch(er){login(er.message||'Could not reach the server. Try again.')}}}
-async function probe(){const q=async(t,c)=>{try{const r=await sb.from(t).select(c).limit(1);return !r.error}catch(e){return false}};
- const [a,tr,f,th,l]=await Promise.all([q('albums','id'),q('tracks','id'),q('artworks','featured'),q('videos','thumb_url'),q('activity_log','id')]);caps={albums:a&&tr,feat:f,thumb:th,log:l}}
+async function probe(){const lk=caps.linked;const q=async(t,c)=>{try{const r=await sb.from(t).select(c).limit(1);return !r.error}catch(e){return false}};
+ const [a,tr,f,th,l]=await Promise.all([q('albums','id'),q('tracks','id'),q('artworks','featured'),q('videos','thumb_url'),q('activity_log','id')]);caps={albums:a&&tr,feat:f,thumb:th,log:l,linked:lk}}
 async function enter(){let s;try{s=(await sb.auth.getSession()).data.session}catch(e){return login('Could not reach the server. Check the connection and try again.')}
  if(!s)return login();
  let r;try{r=await sb.rpc('is_admin')}catch(e){return login('Could not verify this account. Check the connection and sign in again.')}
  if(r.error)return login('Could not verify this account ('+r.error.message+'). Check the connection and try again.');
  if(!r.data){await sb.auth.signOut();return login('This account is not allowed to edit the site.')}
- who=(s.user&&s.user.email)||'';await probe();on=true;draw()}
+ who=(s.user&&s.user.email)||'';try{const l=await sb.rpc('link_my_admin');caps.linked=!l.error&&l.data===true}catch(e){caps.linked=false}
+ await probe();on=true;draw()}
 function shrink(f,max=2200){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('Could not process image')),'image/jpeg',.88)};i.onerror=()=>no(new Error('This file is not a valid image'));i.src=u})}
 async function upload(f){const blob=await shrink(f),path=uid()+'.jpg';
  const r=await sb.storage.from('artworks').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(r.error)throw r.error;
@@ -55,7 +56,7 @@ async function settings(){const r=await sb.from('site_settings').select('*');if(
 const ic=t=>t.ic||['image_url','image_path'];
 const thumbOf=(t,x)=>{const u=x[ic(t)[0]];if(u)return u;if(t===T.videos&&ytId(x.link_url))return 'https://img.youtube.com/vi/'+ytId(x.link_url)+'/mqdefault.jpg';return ''};
 async function draw(){
- if(tab==='bio')return drawBio();if(tab==='featured')return drawFeatured();if(tab==='media')return drawMedia();if(tab==='activity')return drawActivity();if(tab==='backup')return drawBackup();
+ if(tab==='bio')return drawBio();if(tab==='featured')return drawFeatured();if(tab==='media')return drawMedia();if(tab==='activity')return drawActivity();if(tab==='backup')return drawBackup();if(tab==='account')return drawAccount();
  if((tab==='albums'||tab==='tracks')&&!caps.albums)return notice('Music &amp; albums needs two new tables.');
  const t=T[tab];app.innerHTML=bar()+'<p class="note">Loading…</p>';
  let q=sb.from(tab).select('*');if(tab==='tracks')q=q.eq('album_id',album.id);
@@ -133,6 +134,31 @@ async function drawActivity(){
  app.innerHTML=bar()+'<div class="card"><h2>Activity log (last 100)</h2>'+(r.data.length?r.data.map(x=>'<div class="row"><span><b>'+esc(x.action)+'</b> '+esc(x.target||'')+(x.detail?' <i class="note">'+esc(x.detail)+'</i>':'')+'<br><i class="note">'+esc(new Date(x.created_at).toLocaleString())+' · '+esc(x.actor||'')+'</i></span></div>').join(''):'<p class="note">Nothing recorded yet.</p>')+'</div>'}
 function drawBackup(){
  app.innerHTML=bar()+'<div class="card"><h2>Backup</h2><p class="note">Downloads all content (artworks, videos, members, links, albums, tracks, profile text, settings'+(caps.log?', activity log':'')+') as one JSON file, including drafts. Image and audio files themselves are not inside the file; they stay in storage and are listed in the Media library. Keep a copy somewhere safe before big changes.</p><button class="btn" data-a="export">Download backup</button></div>'}
+const MIN_PW=10,mailOk=x=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
+/* Account settings: all changes go straight to Supabase Auth with the signed-in session. Nothing secret is stored or logged. */
+async function drawAccount(){
+ app.innerHTML=bar()+'<p class="note">Loading…</p>';let u;
+ try{const r=await sb.auth.getUser();if(r.error||!r.data||!r.data.user)throw r.error||new Error('No active session');u=r.data.user}
+ catch(er){app.innerHTML=bar();return say('Could not load your account: '+(er.message||er),1)}
+ dirty=false;who=u.email||who;const pend=u.new_email;
+ app.innerHTML=bar()+'<div class="card"><h2>Your login</h2><p>Signed in as <b>'+esc(u.email)+'</b></p>'+(pend?'<p class="note">Email change pending: a confirmation was sent to <b>'+esc(pend)+'</b>. You keep signing in with <b>'+esc(u.email)+'</b> until you open the link in that email.</p>':'')+'</div>'+
+ '<form id="ef" class="card"><h2>Change login email</h2>'+(caps.linked?'<p class="note">A confirmation link is sent by email. Your login email changes only after you open it, so type it carefully. If your project sends a notice to both addresses, confirm both.</p><label>New email<input name="email" type="email" required autocomplete="email"></label><label>Current password<input name="pw" type="password" required autocomplete="current-password"></label><button class="btn">Send confirmation email</button>':'<p class="bad">Email change is switched off until the one-time database upgrade is run, because changing the email now would lock this account out of the admin. Run <b>docs/supabase-account-settings.sql</b> in Supabase (SQL Editor), then sign out and in again.</p>')+'</form>'+
+ '<form id="pf" class="card"><h2>Change password</h2><p class="note">At least '+MIN_PW+' characters. You will stay signed in here; other devices are signed out.</p><label>Current password<input name="cur" type="password" required autocomplete="current-password"></label><label>New password<input name="np" type="password" required minlength="'+MIN_PW+'" autocomplete="new-password"></label><label>Repeat new password<input name="np2" type="password" required minlength="'+MIN_PW+'" autocomplete="new-password"></label><button class="btn">Change password</button></form>';
+ const reauth=async pw=>{const r=await sb.auth.signInWithPassword({email:u.email,password:pw});if(r.error)throw new Error('The current password is not correct.')};
+ const ef=$('#ef');if(ef&&caps.linked)ef.onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),ne=String(fd.get('email')||'').trim(),b=$('#ef .btn');
+  if(!mailOk(ne))return say('Please enter a valid email address.',1);if(ne.toLowerCase()===String(u.email).toLowerCase())return say('That is already your login email.',1);
+  b.disabled=true;say('Checking your password…');
+  try{await reauth(String(fd.get('pw')||''));say('Sending confirmation email…');
+   const r=await sb.auth.updateUser({email:ne},{emailRedirectTo:new URL('./',location.href).href});if(r.error)throw r.error;
+   dirty=false;await logA('requested','Account: email change');await drawAccount();say('Confirmation email sent to '+ne+'. Open the link in it to finish the change.')}
+  catch(er){b.disabled=false;say(er.message||String(er),1)}};
+ $('#pf').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),cur=String(fd.get('cur')||''),np=String(fd.get('np')||''),b=$('#pf .btn');
+  if(np.length<MIN_PW)return say('The new password must be at least '+MIN_PW+' characters.',1);if(np!==String(fd.get('np2')||''))return say('The two new passwords do not match.',1);if(np===cur)return say('The new password must be different from the current one.',1);
+  b.disabled=true;say('Checking your password…');
+  try{await reauth(cur);say('Saving…');const r=await sb.auth.updateUser({password:np});if(r.error)throw r.error;
+   let others=true;try{const o=await sb.auth.signOut({scope:'others'});others=!o.error}catch(x){others=false}
+   dirty=false;await logA('changed','Account: password');await drawAccount();say('Password changed.'+(others?' Other devices were signed out.':' (Other devices could not be signed out automatically.)'))}
+  catch(er){b.disabled=false;say(er.message||String(er),1)}}}
 async function exportAll(){say('Preparing backup…');const names=['artworks','videos','members','links','site_settings'].concat(caps.albums?['albums','tracks']:[]).concat(caps.log?['activity_log']:[]),out={app:'FROSTNOVA.SYS',exported_at:new Date().toISOString(),tables:{},errors:{}};
  try{await Promise.all(names.map(async n=>{const r=await sb.from(n).select('*');if(r.error)out.errors[n]=r.error.message;else out.tables[n]=r.data}));
   const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='frostnova-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
@@ -140,7 +166,7 @@ async function exportAll(){say('Preparing backup…');const names=['artworks','v
 async function move(i,d){const j=i+d;if(j<0||j>=rows.length)return;const l=rows.slice();const t=l[i];l[i]=l[j];l[j]=t;
  let bad1=null;try{const r=await Promise.all(l.map((x,k)=>x.sort===k?null:sb.from(tab).update({sort:k}).eq('id',x.id).select()));const er=r.find(x=>x&&(x.error||!x.data||!x.data.length));if(er)bad1=(er.error&&er.error.message)||'Reordering was not fully applied.'}catch(e){bad1=e.message||String(e)}
  if(bad1)say(bad1,1);await draw()}
-app.addEventListener('input',e=>{if(e.target.closest('#f,#bf,#ff'))dirty=true});
+app.addEventListener('input',e=>{if(e.target.closest('#f,#bf,#ff,#ef,#pf'))dirty=true});
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||!on&&b.dataset.a!=='out')return;const a=b.dataset.a,i=+b.dataset.i,r=rows[i],t=T[tab];
  if(a==='tab'){if(!leave())return;tab=b.dataset.k;edit=null;album=null;msg='';draw()}
