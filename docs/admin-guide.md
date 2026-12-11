@@ -30,3 +30,9 @@ Create the user in Authentication, then in SQL Editor: `insert into public.admin
 4. Albums: if at least one published album exists, the site shows the CMS albums (the featured one, else the first, feeds the Audio Archive player). With no albums, the built-in Photonic Cascade stays.
 5. Featured track: pick any library track that has audio (preview it first), or upload an MP3. It is only published when you press Save.
 6. Backup: downloads all content as one JSON file. Files stay in storage; the Media library lists them and can delete unused ones.
+
+## Account settings (change login email and password)
+1. SQL Editor: run `docs/supabase-account-settings.sql` once (safe to repeat). This lets the admin change their email without losing access.
+2. Sign out and in again so the admin account gets linked.
+3. Account settings tab: shows the login email, changes the email (confirmation link by email, current password required) and the password (current password required, other devices are signed out).
+4. Supabase -> Authentication -> URL Configuration: put the website address in Site URL and add `https://YOUR-SITE/admin/` under Redirect URLs, so the email link returns to the admin.
