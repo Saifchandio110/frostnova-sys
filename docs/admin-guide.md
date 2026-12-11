@@ -36,3 +36,8 @@ Create the user in Authentication, then in SQL Editor: `insert into public.admin
 2. Sign out and in again so the admin account gets linked.
 3. Account settings tab: shows the login email, changes the email (confirmation link by email, current password required) and the password (current password required, other devices are signed out).
 4. Supabase -> Authentication -> URL Configuration: put the website address in Site URL and add `https://YOUR-SITE/admin/` under Redirect URLs, so the email link returns to the admin.
+
+## Forgot password, and why emails may not arrive
+- Login page -> **Forgot password?** -> enter the admin email -> open the emailed link -> choose a new password. Changing the password from Account settings needs no email, only the current password.
+- Supabase's built-in email sender only delivers to addresses that belong to your Supabase organization team and sends very few per hour. For the client's own address, set up a free custom sender: Supabase -> Authentication -> Emails -> SMTP Settings (for example Brevo or Resend, free tiers). Without it, reset and confirmation emails may never arrive.
+- To make an email change apply immediately without a confirmation email: Authentication -> Sign In / Providers -> Email -> turn **Confirm email** off. Only do this with sign-ups disabled, and type the new email carefully: a typo cannot be recovered from the admin page.
