@@ -37,7 +37,13 @@ Create the user in Authentication, then in SQL Editor: `insert into public.admin
 3. Account settings tab: shows the login email, changes the email (confirmation link by email, current password required) and the password (current password required, other devices are signed out).
 4. Supabase -> Authentication -> URL Configuration: put the website address in Site URL and add `https://YOUR-SITE/admin/` under Redirect URLs, so the email link returns to the admin.
 
-## Forgot password, and why emails may not arrive
-- Login page -> **Forgot password?** -> enter the admin email -> open the emailed link -> choose a new password. Changing the password from Account settings needs no email, only the current password.
-- Supabase's built-in email sender only delivers to addresses that belong to your Supabase organization team and sends very few per hour. For the client's own address, set up a free custom sender: Supabase -> Authentication -> Emails -> SMTP Settings (for example Brevo or Resend, free tiers). Without it, reset and confirmation emails may never arrive.
-- To make an email change apply immediately without a confirmation email: Authentication -> Sign In / Providers -> Email -> turn **Confirm email** off. Only do this with sign-ups disabled, and type the new email carefully: a typo cannot be recovered from the admin page.
+## User manager (add / remove admin users, change email and password)
+There is no "Forgot password" option and no email or code is ever needed. Admin users are managed in the admin, under **Account settings**.
+- **Admin users:** lists everyone who can sign in. **Add admin user** creates the login in Supabase straight away (Authentication, Users). **Remove** deletes it. **Set password** gives someone a new password (this replaces "forgot password": ask another admin).
+- **Change login email / password:** immediate. Email change asks for the current password.
+- The list, add, remove and email change use one small Supabase Edge Function that holds the admin key on Supabase's side. Set it up once:
+  1. Supabase -> **Edge Functions** -> **Deploy a new function** -> **Via Editor**.
+  2. Name it exactly `admin-users`. Replace the code with the contents of `supabase/functions/admin-users/index.ts` from this project. Leave "Verify JWT" on. Deploy.
+  3. Open Admin -> Account settings. The Admin users list should show you.
+- If you are the only admin and you forget your password, use Supabase -> Authentication -> Users -> your user -> reset/change password.
+- Every admin can add, remove and reset other admins, so only add people you trust. You cannot remove yourself or the last admin.
