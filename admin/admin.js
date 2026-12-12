@@ -26,15 +26,8 @@ const bar=()=>'<div class="top"><b>FROSTNOVA.SYS admin</b><span class="acts"><a 
 const fld=(a,v,fe)=>'<label>'+a[1]+(a[2]==='textarea'?'<textarea name="'+a[0]+'" rows="3">'+esc(v)+'</textarea>':'<input name="'+a[0]+'" type="'+a[2]+'" value="'+esc(v)+'"'+(a[3]?' required':'')+(a[4]?' list="'+a[4]+'"':'')+'>')+'</label>';
 const notice=t=>app.innerHTML=bar()+'<div class="card"><h2>One-time database upgrade needed</h2><p class="note">'+t+' Open Supabase, SQL Editor, paste the file <b>docs/supabase-cms-upgrade.sql</b> and press Run. It only adds things and is safe to run again.</p></div>';
 const leave=()=>{if(dirty&&!confirm('You have unsaved changes. Leave without saving?'))return false;dirty=false;return true};
-function login(err){on=false;app.innerHTML='<form id="lf" class="card"><h1>FROSTNOVA.SYS admin</h1><label>Email<input id="em" type="email" required autocomplete="username"></label><label>Password<input id="pw" type="password" required autocomplete="current-password"></label><button class="btn">Sign in</button><button type="button" class="ghost" id="fg">Forgot password?</button><p class="bad">'+esc(err||'')+'</p></form>';
- $('#fg').onclick=()=>forgot();
+function login(err){on=false;app.innerHTML='<form id="lf" class="card"><h1>FROSTNOVA.SYS admin</h1><label>Email<input id="em" type="email" required autocomplete="username"></label><label>Password<input id="pw" type="password" required autocomplete="current-password"></label><button class="btn">Sign in</button><p class="bad">'+esc(err||'')+'</p></form>';
  $('#lf').onsubmit=async e=>{e.preventDefault();$('#lf .btn').disabled=true;try{const r=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});r.error?login(r.error.message):enter()}catch(er){login(er.message||'Could not reach the server. Try again.')}}}
-function forgot(err,done){on=false;app.innerHTML='<form id="rf" class="card"><h1>Reset password</h1><p class="note">Enter your admin email. We will email you a link; opening it lets you choose a new password.</p><label>Email<input id="rem" type="email" required autocomplete="username"></label><button class="btn">Send reset link</button><button type="button" class="ghost" id="rb">Back to sign in</button><p class="'+(done?'ok':'bad')+'">'+esc(done||err||'')+'</p></form>';
- $('#rb').onclick=()=>login();
- $('#rf').onsubmit=async e=>{e.preventDefault();$('#rf .btn').disabled=true;try{const r=await sb.auth.resetPasswordForEmail($('#rem').value.trim(),{redirectTo:new URL('./',location.href).href});if(r.error)throw r.error;forgot('','If this email belongs to the admin account, a reset link was sent. Open it on this device.')}catch(er){forgot(er.message||'Could not send the email. Try again later.')}}}
-function showReset(err){on=false;app.innerHTML='<form id="nf" class="card"><h1>Choose a new password</h1><p class="note">At least '+MIN_PW+' characters.</p><label>New password<input id="n1" type="password" required minlength="'+MIN_PW+'" autocomplete="new-password"></label><label>Repeat new password<input id="n2" type="password" required minlength="'+MIN_PW+'" autocomplete="new-password"></label><button class="btn">Save new password</button><p class="bad">'+esc(err||'')+'</p></form>';
- $('#nf').onsubmit=async e=>{e.preventDefault();const a=$('#n1').value;if(a.length<MIN_PW)return showReset('The new password must be at least '+MIN_PW+' characters.');if(a!==$('#n2').value)return showReset('The two passwords do not match.');$('#nf .btn').disabled=true;
-  try{const r=await sb.auth.updateUser({password:a});if(r.error)throw r.error;try{history.replaceState(null,'',location.pathname)}catch(x){}try{await sb.auth.signOut({scope:'others'})}catch(x){}enter()}catch(er){showReset(er.message||String(er))}}}
 async function probe(){const lk=caps.linked;const q=async(t,c)=>{try{const r=await sb.from(t).select(c).limit(1);return !r.error}catch(e){return false}};
  const [a,tr,f,th,l]=await Promise.all([q('albums','id'),q('tracks','id'),q('artworks','featured'),q('videos','thumb_url'),q('activity_log','id')]);caps={albums:a&&tr,feat:f,thumb:th,log:l,linked:lk}}
 async function enter(){let s;try{s=(await sb.auth.getSession()).data.session}catch(e){return login('Could not reach the server. Check the connection and try again.')}
@@ -142,23 +135,30 @@ async function drawActivity(){
 function drawBackup(){
  app.innerHTML=bar()+'<div class="card"><h2>Backup</h2><p class="note">Downloads all content (artworks, videos, members, links, albums, tracks, profile text, settings'+(caps.log?', activity log':'')+') as one JSON file, including drafts. Image and audio files themselves are not inside the file; they stay in storage and are listed in the Media library. Keep a copy somewhere safe before big changes.</p><button class="btn" data-a="export">Download backup</button></div>'}
 const MIN_PW=10,mailOk=x=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
-/* Account settings: all changes go straight to Supabase Auth with the signed-in session. Nothing secret is stored or logged. */
+/* The user manager runs on Supabase (Edge Function "admin-users"). It holds the admin key; this page never does. */
+async function fn(body){const r=await sb.functions.invoke('admin-users',{body});
+ if(r.error){let m=r.error.message||'Request failed';try{const j=await r.error.context.json();if(j&&(j.error||j.message))m=j.error||j.message;if(j&&j.code==='NOT_FOUND')m='The user manager is not set up yet (see docs/admin-guide.md, "User manager").'}catch(e){}throw new Error(m)}
+ if(r.data&&r.data.error)throw new Error(r.data.error);return r.data}
+const fdate=d=>d?new Date(d).toLocaleString():'never';
 async function drawAccount(){
  app.innerHTML=bar()+'<p class="note">Loading…</p>';let u;
  try{const r=await sb.auth.getUser();if(r.error||!r.data||!r.data.user)throw r.error||new Error('No active session');u=r.data.user}
  catch(er){app.innerHTML=bar();return say('Could not load your account: '+(er.message||er),1)}
- dirty=false;who=u.email||who;const pend=u.new_email;
- app.innerHTML=bar()+'<div class="card"><h2>Your login</h2><p>Signed in as <b>'+esc(u.email)+'</b></p>'+(pend?'<p class="note">Email change pending: a confirmation was sent to <b>'+esc(pend)+'</b>. You keep signing in with <b>'+esc(u.email)+'</b> until you open the link in that email.</p>':'')+'</div>'+
- '<form id="ef" class="card"><h2>Change login email</h2>'+(caps.linked?'<p class="note">A confirmation link is sent by email. Your login email changes only after you open it, so type it carefully. If your project sends a notice to both addresses, confirm both.</p><label>New email<input name="newemail" type="email" required autocomplete="off"></label><label>Current password<input name="pw" type="password" required autocomplete="current-password"></label><button class="btn">Send confirmation email</button>':'<p class="bad">Email change is switched off until the one-time database upgrade is run, because changing the email now would lock this account out of the admin. Run <b>docs/supabase-account-settings.sql</b> in Supabase (SQL Editor), then sign out and in again.</p>')+'</form>'+
- '<form id="pf" class="card"><h2>Change password</h2><p class="note">At least '+MIN_PW+' characters. You will stay signed in here; other devices are signed out.</p><label>Current password<input name="cur" type="password" required autocomplete="current-password"></label><label>New password<input name="np" type="password" required minlength="'+MIN_PW+'" autocomplete="new-password"></label><label>Repeat new password<input name="np2" type="password" required minlength="'+MIN_PW+'" autocomplete="new-password"></label><button class="btn">Change password</button></form>';
+ let users=null,uerr='';try{users=(await fn({action:'list'})).users||[]}catch(er){uerr=er.message}
+ dirty=false;who=u.email||who;
+ const mgr=users!==null;
+ app.innerHTML=bar()+'<div class="card"><h2>Your login</h2><p>Signed in as <b>'+esc(u.email)+'</b></p></div>'+
+ '<form id="ef" class="card"><h2>Change login email</h2>'+(mgr?'<p class="note">The new email works immediately. No code or confirmation email.</p><label>New email<input name="newemail" type="email" required autocomplete="off"></label><label>Current password<input name="pw" type="password" required autocomplete="current-password"></label><button class="btn">Change email</button>':'<p class="bad">Needs the user manager, which is not set up yet. '+esc(uerr)+'</p>')+'</form>'+
+ '<form id="pf" class="card"><h2>Change password</h2><p class="note">At least '+MIN_PW+' characters. You stay signed in here; other devices are signed out.</p><label>Current password<input name="cur" type="password" required autocomplete="current-password"></label><label>New password<input name="np" type="password" required minlength="'+MIN_PW+'" autocomplete="new-password"></label><label>Repeat new password<input name="np2" type="password" required minlength="'+MIN_PW+'" autocomplete="new-password"></label><button class="btn">Change password</button></form>'+
+ '<div class="card"><h2>Admin users</h2>'+(mgr?'<p class="note">Everyone listed can sign in to this admin and edit the site. Adding a user creates their login in Supabase right away (Authentication, Users). Give them the password privately. If someone forgets a password, press Set password for them.</p>'+(users.length?users.map((x,i)=>'<div class="row"><span><b>'+esc(x.email)+'</b>'+(x.you?' <i class="note">(you)</i>':'')+(x.pending?' <i class="note">(has not signed in yet)</i>':'')+(x.missing?' <i class="note">(login missing in Supabase)</i>':'')+(x.created_at?'<br><i class="note">Added '+esc(fdate(x.created_at))+' · last sign-in '+esc(fdate(x.last_sign_in_at))+'</i>':'')+'</span><div class="acts">'+(x.id&&!x.missing?'<button data-a="upw" data-i="'+i+'">Set password</button>':'')+(x.you?'':'<button data-a="udel" data-i="'+i+'">Remove</button>')+'</div></div>').join(''):'<p class="note">No admin users listed.</p>'):'<p class="bad">'+esc(uerr)+'</p>')+'</div>'+
+ (mgr?'<form id="uf" class="card"><h2>Add admin user</h2><label>Email<input name="email" type="email" required autocomplete="off"></label><label>Password (at least '+MIN_PW+' characters)<input name="password" type="password" required minlength="'+MIN_PW+'" autocomplete="new-password"></label><button class="btn">Add user</button></form>':'');
+ window.__users=users||[];
  const reauth=async pw=>{const r=await sb.auth.signInWithPassword({email:u.email,password:pw});if(r.error)throw new Error('The current password is not correct.')};
- const ef=$('#ef');if(ef&&caps.linked)ef.onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),ne=String(fd.get('newemail')||'').trim(),b=$('#ef .btn');
+ const ef=$('#ef');if(ef&&mgr)ef.onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),ne=String(fd.get('newemail')||'').trim(),b=$('#ef .btn');
   if(!mailOk(ne))return say('Please enter a valid email address.',1);if(ne.toLowerCase()===String(u.email).toLowerCase())return say('That is already your login email.',1);
-  b.disabled=true;say('Checking your password…');
-  try{await reauth(String(fd.get('pw')||''));say('Sending confirmation email…');
-   const r=await sb.auth.updateUser({email:ne},{emailRedirectTo:new URL('./',location.href).href});if(r.error)throw r.error;
-   const nu=r.data&&r.data.user,now=!!(nu&&nu.email&&nu.email.toLowerCase()===ne.toLowerCase());
-   dirty=false;await logA(now?'changed':'requested','Account: email'+(now?'':' change'));await drawAccount();say(now?'Login email changed to '+ne+'. Use it the next time you sign in.':'Confirmation email sent to '+ne+'. Open the link in it to finish the change.')}
+  b.disabled=true;say('Changing email…');
+  try{await fn({action:'set_email',email:ne,current_password:String(fd.get('pw')||'')});try{await sb.auth.refreshSession()}catch(x){}
+   dirty=false;await logA('changed','Account: email');await drawAccount();say('Login email changed to '+ne.toLowerCase()+'. Use it the next time you sign in.')}
   catch(er){b.disabled=false;say(er.message||String(er),1)}};
  $('#pf').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),cur=String(fd.get('cur')||''),np=String(fd.get('np')||''),b=$('#pf .btn');
   if(np.length<MIN_PW)return say('The new password must be at least '+MIN_PW+' characters.',1);if(np!==String(fd.get('np2')||''))return say('The two new passwords do not match.',1);if(np===cur)return say('The new password must be different from the current one.',1);
@@ -166,6 +166,11 @@ async function drawAccount(){
   try{await reauth(cur);say('Saving…');const r=await sb.auth.updateUser({password:np});if(r.error)throw r.error;
    let others=true;try{const o=await sb.auth.signOut({scope:'others'});others=!o.error}catch(x){others=false}
    dirty=false;await logA('changed','Account: password');await drawAccount();say('Password changed.'+(others?' Other devices were signed out.':' (Other devices could not be signed out automatically.)'))}
+  catch(er){b.disabled=false;say(er.message||String(er),1)}};
+ const uf=$('#uf');if(uf)uf.onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),em=String(fd.get('email')||'').trim(),pw=String(fd.get('password')||''),b=$('#uf .btn');
+  if(!mailOk(em))return say('Please enter a valid email address.',1);if(pw.length<MIN_PW)return say('The password must be at least '+MIN_PW+' characters.',1);
+  b.disabled=true;say('Adding user…');
+  try{await fn({action:'add',email:em,password:pw});dirty=false;await logA('added user',em.toLowerCase());await drawAccount();say('User added. They can sign in now with '+em.toLowerCase()+' and that password.')}
   catch(er){b.disabled=false;say(er.message||String(er),1)}}}
 async function exportAll(){say('Preparing backup…');const names=['artworks','videos','members','links','site_settings'].concat(caps.albums?['albums','tracks']:[]).concat(caps.log?['activity_log']:[]),out={app:'FROSTNOVA.SYS',exported_at:new Date().toISOString(),tables:{},errors:{}};
  try{await Promise.all(names.map(async n=>{const r=await sb.from(n).select('*');if(r.error)out.errors[n]=r.error.message;else out.tables[n]=r.data}));
@@ -174,7 +179,7 @@ async function exportAll(){say('Preparing backup…');const names=['artworks','v
 async function move(i,d){const j=i+d;if(j<0||j>=rows.length)return;const l=rows.slice();const t=l[i];l[i]=l[j];l[j]=t;
  let bad1=null;try{const r=await Promise.all(l.map((x,k)=>x.sort===k?null:sb.from(tab).update({sort:k}).eq('id',x.id).select()));const er=r.find(x=>x&&(x.error||!x.data||!x.data.length));if(er)bad1=(er.error&&er.error.message)||'Reordering was not fully applied.'}catch(e){bad1=e.message||String(e)}
  if(bad1)say(bad1,1);await draw()}
-app.addEventListener('input',e=>{if(e.target.closest('#f,#bf,#ff,#ef,#pf'))dirty=true});
+app.addEventListener('input',e=>{if(e.target.closest('#f,#bf,#ff,#ef,#pf,#uf'))dirty=true});
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||!on&&b.dataset.a!=='out')return;const a=b.dataset.a,i=+b.dataset.i,r=rows[i],t=T[tab];
  if(a==='tab'){if(!leave())return;tab=b.dataset.k;edit=null;album=null;msg='';draw()}
@@ -185,6 +190,11 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!
  else if(a==='open'){if(!leave())return;album=r;tab='tracks';edit=null;msg='';draw()}
  else if(a==='back'){if(!leave())return;tab='albums';album=null;edit=null;draw()}
  else if(a==='export')exportAll();
+ else if(a==='udel'){const x=(window.__users||[])[i];if(!x)return;if(!confirm('Remove '+x.email+'? They will no longer be able to sign in, and their login is deleted from Supabase.'))return;
+  try{say('Removing…');await fn(x.id?{action:'remove',user_id:x.id}:{action:'remove',email:x.email});await logA('removed user',x.email);await drawAccount();say('User removed.')}catch(er){say(er.message||String(er),1)}}
+ else if(a==='upw'){const x=(window.__users||[])[i];if(!x)return;const pw=prompt('New password for '+x.email+' (at least '+MIN_PW+' characters):');if(pw===null)return;
+  if(pw.length<MIN_PW)return say('The password must be at least '+MIN_PW+' characters.',1);
+  try{say('Saving…');await fn({action:'set_password',user_id:x.id,password:pw});await logA('set password for user',x.email);say('Password set for '+x.email+'. Tell them the new password privately.')}catch(er){say(er.message||String(er),1)}}
  else if(a==='pub'){try{must(await sb.from(tab).update({published:!r.published}).eq('id',r.id).select(),'Changing visibility');await logA(r.published?'hidden':'published',t.n+': '+label(r));draw()}catch(er){say(er.message||String(er),1)}}
  else if(a==='feat'){try{must(await sb.from(tab).update({featured:!r.featured}).eq('id',r.id).select(),'Changing featured');await logA(r.featured?'unfeatured':'featured',t.n+': '+label(r));draw()}catch(er){say(er.message||String(er),1)}}
  else if(a==='mdel'&&confirm('Delete the file "'+b.dataset.n+'" from storage? This cannot be undone.')){try{const used=await mediaUsed(b.dataset.b,b.dataset.n);if(used)throw new Error('This file is in use and was not deleted.');if(!await rm(b.dataset.b,b.dataset.n))throw new Error('The file could not be deleted.');await logA('deleted file',b.dataset.b+'/'+b.dataset.n);drawMedia().then(()=>say('File deleted.'))}catch(er){say(er.message||String(er),1)}}
@@ -199,7 +209,5 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!
   if(clearFeat)say('Deleted. This track was also the featured track, so the featured track was cleared.');else if(!gone)say('Deleted. (A file could not be removed from storage; it is no longer used.)',1)}catch(er){say(er.message||String(er),1)}}});
 async function mediaUsed(bk,name){const urls=[];const q=async(t,c)=>{try{const r=await sb.from(t).select(c);(r.data||[]).forEach(x=>Object.values(x).forEach(v=>v&&urls.push(String(v))))}catch(e){}};
  await Promise.all([q('artworks','image_url'),q('members','image_url'),q('site_settings','value')].concat(caps.albums?[q('albums','cover_url'),q('tracks','audio_url')]:[]).concat(caps.thumb?[q('videos','thumb_url')]:[]));return urls.some(v=>v.endsWith('/'+name))}
-const H0=location.hash,RECOVERY=/type=recovery/.test(H0),LINKERR=/error_code=|error=access_denied/.test(H0);
-sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')showReset();else if(ev==='SIGNED_OUT'&&on)login()});
-if(LINKERR){try{history.replaceState(null,'',location.pathname)}catch(e){}login('That link has expired or was already used. Use "Forgot password?" to get a new one.')}
-else if(RECOVERY)showReset();else enter();
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&on)login()});
+enter();
