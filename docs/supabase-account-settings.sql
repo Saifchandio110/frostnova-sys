@@ -27,3 +27,8 @@ end $$;
 revoke all on function public.link_my_admin() from public, anon;
 grant execute on function public.link_my_admin() to authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
+
+-- The user manager (Edge Function admin-users) reads and writes the admins table with Supabase's service role.
+-- Newer projects do not grant that automatically, which shows as "permission denied for table admins".
+grant usage on schema public to service_role;
+grant all on table public.admins to service_role;

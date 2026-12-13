@@ -47,3 +47,21 @@ There is no "Forgot password" option and no email or code is ever needed. Admin 
   3. Open Admin -> Account settings. The Admin users list should show you.
 - If you are the only admin and you forget your password, use Supabase -> Authentication -> Users -> your user -> reset/change password.
 - Every admin can add, remove and reset other admins, so only add people you trust. You cannot remove yourself or the last admin.
+
+## Security upgrade (owner protection, private storage listing, headers)
+Do these in order. Nothing is deleted; the site keeps working.
+1. **SQL.** Open `docs/supabase-security-upgrade.sql`, change `OWNER_EMAIL_HERE` (one place) to the owner's login email, paste it all into Supabase -> SQL Editor and Run. If you forget to edit the email it stops with an error and changes nothing. Run it BEFORE step 2.
+2. **Function.** Supabase -> Edge Functions -> `admin-users` -> replace the code with `supabase/functions/admin-users/index.ts` -> Deploy. (Until you do, the old function keeps working but without owner protection.)
+3. **GitHub/Vercel.** Upload the new files (`vercel.json` goes in the project root). No Vercel setting or environment variable is needed.
+4. **Check** (replace the two values from `js/config.js`):
+   - Listing must be refused: `curl -s -X POST "$URL/storage/v1/object/list/artworks" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"prefix":"","limit":5}'` should return `[]` (or an error), not file names.
+   - Public file must still load: open any artwork/audio link from the site (or `curl -I "$URL/storage/v1/object/public/artworks/FILENAME"` should say 200).
+   - Headers: open https://securityheaders.com with your site address.
+   - Admin: sign in, open Media library (it still lists files for admins).
+5. If something breaks after the headers deploy, rename the key `Content-Security-Policy` to `Content-Security-Policy-Report-Only` in `vercel.json` and redeploy; the site then works while the browser console shows what would be blocked.
+
+**Owner.** The owner cannot be removed or demoted, and only the owner can change the owner's email or password; ordinary admins keep all other powers. This is enforced on Supabase's side (the function and a database trigger), not only by hiding buttons. To hand ownership to someone else, run in the SQL Editor: `alter table public.admins disable trigger protect_owner; update public.admins set role='admin' where lower(email)=lower('OLD'); update public.admins set role='owner' where lower(email)=lower('NEW'); alter table public.admins enable trigger protect_owner;`
+
+**Transparent images.** PNG/WebP/GIF images that contain transparency are now uploaded as PNG with transparency kept. Images without transparency are still saved as JPEG.
+
+**If you edit** the small inline script in `admin/index.html` or `404.html`, its hash in `vercel.json` must be recomputed, or that script will be blocked.

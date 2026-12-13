@@ -55,3 +55,10 @@ Tip: add `?debug=1` to the site address (e.g. `.../frostnova-sys/?debug=1`) to s
 - [ ] Media library: unused file can be deleted, used file cannot
 - [ ] Backup downloads a JSON file; Activity log lists recent actions
 - [ ] Edit a form, press another tab: warned about unsaved changes
+
+## Security upgrade
+- [ ] Owner row shows "(owner)"; signed in as an ordinary admin it has no Remove / Set password buttons
+- [ ] Ordinary admin cannot remove the owner or change the owner's email/password (server refuses)
+- [ ] Storage listing request as a visitor returns nothing; public image/audio links still load
+- [ ] Site and admin work with no red errors in the browser console (CSP)
+- [ ] Upload a transparent PNG: it keeps its transparency; a normal photo still works
